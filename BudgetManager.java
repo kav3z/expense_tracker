@@ -8,13 +8,15 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 import java.util.UUID;
 
 public class BudgetManager {
     Path expense_path;
     Path budget_path;
+    Scanner scanner = new Scanner(System.in);
 
-    BudgetManager(Path expense_path, Path budget_path) {
+    public BudgetManager(Path expense_path, Path budget_path) {
         this.expense_path = expense_path;
         this.budget_path = budget_path;
     }
@@ -33,6 +35,7 @@ public class BudgetManager {
             }
             Expense new_expense = new Expense();
             new_expense.add_expense(amount, category, item, note);
+
             if (note.isEmpty()) {
                 note = "null";
             }
@@ -142,10 +145,10 @@ public class BudgetManager {
             }
 
             for(int i=1; i<budget_data.size(); i++) {
-                String date = budget_data.get(i)[0];
+                String date = budget_data.get(i)[0].strip();
                 YearMonth final_date = YearMonth.parse(date);
 
-                String limit = budget_data.get(i)[1];
+                String limit = budget_data.get(i)[1].strip();
                 float final_limit = Float.parseFloat(limit);
 
                 Budget budget = new Budget(final_date, final_limit);
@@ -179,11 +182,11 @@ public class BudgetManager {
                     continue;
                 }
 
-                UUID id = UUID.fromString(e[0]);
-                String item = e[1];
-                String category = e[2];
+                UUID id = UUID.fromString(e[0].strip());
+                String item = e[1].strip();
+                String category = e[2].strip();
                 int amount = Integer.parseInt(e[3].strip());
-                String note = e[4];
+                String note = e[4].strip();
                 LocalDate date = LocalDate.parse(e[5].strip());
 
                 Expense expense = new Expense(id, amount, category, date ,item, note);
@@ -222,4 +225,59 @@ public class BudgetManager {
         }
 
     }
+
+    public ExpenseResult find_expense(UUID id) throws Exception {
+        List<Expense> all_expenses = get_all_expenses();
+        int index = 0;
+
+
+        // checks if there is an expense available before running a check
+        if(all_expenses.isEmpty()) {
+            throw new Exception("please add an expense!!");
+        }
+
+        for (Expense e : all_expenses) {
+            if (e.get_id().equals(id.toString())) {
+                return new ExpenseResult(e, index);
+            }
+            index += 1;
+        }
+
+        throw new Exception("expense could not be found");
+
+    }
+
+    public void edit_expense(int index, Expense expense) throws IOException {
+        List<Expense> all_expenses = get_all_expenses();
+        all_expenses.set(index, expense);
+
+        // deletes the expense.csv for complete rewrite
+        Files.deleteIfExists(expense_path);
+
+        // overrides the expense file with new data
+        for (Expense e : all_expenses) {
+            write_expense_to_file(e.item, e.category, e.amount, e.note);
+        }
+    }
+
+    public Expense get_expense_input_data() {
+        int amount;
+
+        System.out.print("item: ");
+        String item = scanner.nextLine();
+        System.out.print("amount: ");
+        String raw_amount = scanner.nextLine();
+
+        if(raw_amount.isEmpty()) {
+            amount=0;
+        }else {
+            amount=Integer.parseInt(raw_amount);
+        }
+
+        System.out.print("category: ");
+        String category = scanner.nextLine();
+        System.out.print("note: ");
+        String note = scanner.nextLine();
+        return new Expense(amount, category, item, note);
+        }
 }

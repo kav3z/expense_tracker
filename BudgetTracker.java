@@ -1,5 +1,6 @@
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
 import java.util.UUID;
@@ -22,29 +23,19 @@ public class BudgetTracker {
             int option = Integer.parseInt(scanner.nextLine());
 
             switch(option) {
-                case 1:
+                case 1 -> {
                     // logic to add a new expense
-                    System.out.print("item: ");
-                    String item = scanner.nextLine();
+                    Expense expense = manager.get_expense_input_data();
 
-                    System.out.print("amount: ");
-                    int amount = Integer.parseInt(scanner.nextLine());
-
-                    System.out.print("category: ");
-                    String category = scanner.nextLine();
-
-                    System.out.print("note: ");
-                    String note = scanner.nextLine();
-
-                    manager.add_expense(item, amount, category, note);
+                    manager.add_expense(expense.getItem(), expense.getAmount(), expense.getCategory(), expense.getNote());
                     System.out.println("Added to your expenses");
-                    break;
+                }
 
-                case 2:
+                case 2 -> {
                     // logic to view all expenses
                     List<Expense> all_expense = manager.get_all_expenses();
 
-                    if(all_expense.isEmpty()) {
+                    if (all_expense.isEmpty()) {
                         System.out.println("there are no expenses");
                         continue;
                     }
@@ -52,18 +43,64 @@ public class BudgetTracker {
                     System.out.println("here are all your expenses");
                     System.out.println("item - category - amount - note - date");
                     int count = 1;
-                    for(Expense expense: all_expense) {
-                        System.out.println(count + ". " + expense.item.strip()+ " -" + expense.category + " - " + expense.amount + " -" + expense.note + " - " + expense.date);
-                        count+=1;
+                    for (Expense expense : all_expense) {
+                        System.out.println(count + ". " + expense.item.strip() + " -" + expense.category + " - " + expense.amount + " -" + expense.note + " - " + expense.date);
+                        count += 1;
                     }
-                    break;
+                }
 
-                case 3:
-                    // TODO work on editing an expense
-                    break;
+                case 3 -> {
+                    int amount;
+                    String category;
+                    String item;
+                    String note;
 
-                case 4:
-                    try{
+                    System.out.print("id: ");
+                    UUID id = UUID.fromString(scanner.nextLine());
+
+                    ExpenseResult result = manager.find_expense(id);
+
+                    Expense expense = manager.get_expense_input_data();
+
+                    if(expense.getAmount()==0) {
+                        amount = result.expense.getAmount();
+                    } else {
+                        amount = expense.getAmount();
+                    }
+
+                    if(expense.getCategory().isEmpty()) {
+                        category = result.expense.getCategory();
+                    } else {
+                        category = expense.getCategory();
+                    }
+
+                    if(expense.getItem().isEmpty()) {
+                        item = result.expense.getItem();
+                    } else {
+                        item = expense.getItem();
+                    }
+
+                    if(expense.getNote().isEmpty()) {
+                        note = result.expense.getNote();
+                    } else {
+                        note = expense.getNote();
+                    }
+
+                    Expense new_expense = new Expense(
+                            id,
+                            amount,
+                            category,
+                            result.expense.get_date(),
+                            item,
+                            note
+                    );
+
+                    manager.edit_expense(result.getIndex(), new_expense);
+                }
+
+                case 4 -> {
+                    // logic on deleting an expense
+                    try {
                         System.out.print("id: ");
                         UUID id = UUID.fromString(scanner.nextLine());
 
@@ -72,9 +109,9 @@ public class BudgetTracker {
                     } catch (IllegalArgumentException e) {
                         throw new Exception("You need to pass a valid UUID");
                     }
-                    break;
+                }
 
-                case 5:
+                case 5 -> {
                     // logic to set a monthly budget
                     System.out.print("date(MM-YY): ");
                     String date = scanner.nextLine();
@@ -84,29 +121,25 @@ public class BudgetTracker {
 
                     manager.create_budget(date, limit);
                     System.out.println("Created budget");
-                    break;
+                }
 
-                case 6:
+                case 6 -> {
                     // logic to view all budget
                     System.out.println("here are all your budgets");
-                    List<Budget> all_budget=manager.get_all_budgets();
-                    for(Budget budget: all_budget){
+                    List<Budget> all_budget = manager.get_all_budgets();
+                    for (Budget budget : all_budget) {
                         System.out.println(budget.date + " -> " + budget.limit);
                     }
-                    break;
+                }
 
-                case 7:
+                case 7 -> {
                     System.out.println("Thank you for using Ibukun's Budget Tracker!!!");
-                    should_continue=false;
-                    break;
+                    should_continue = false;
+                }
 
-                default:
-                    System.out.println("Wrong Input!!");
-                    break;
-
+                default -> System.out.println("Wrong Input!!");
             }
             System.out.println();
-
         }
     }
 }

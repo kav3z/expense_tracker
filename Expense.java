@@ -10,15 +10,15 @@ public class Expense {
     LocalDate date;
     String note;
 
-    public Expense(){
-        this.date = LocalDate.now();
+
+    public Expense() {
         this.id = UUID.randomUUID();
+        this.date = LocalDate.now();
     }
 
-    public Expense(int amount, String category, LocalDate date, String item, String note) {
+    public Expense(int amount, String category, String item, String note) {
         this.amount = amount;
         this.category = category;
-        this.date = date;
         this.item = item;
         this.note = note;
     }
@@ -36,8 +36,60 @@ public class Expense {
         return this.id.toString();
     }
 
-    public String get_date() {
-        return this.date.toString();
+    public void set_id(UUID id){
+        this.id = id;
+    }
+
+    public LocalDate get_date() {
+        return this.date;
+    }
+
+    public int getAmount() {
+        return amount;
+    }
+
+    public void setAmount(int amount) {
+        this.amount = amount;
+    }
+
+    public String getCategory() {
+        return category;
+    }
+
+    public void setCategory(String category) {
+        this.category = category;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public String getItem() {
+        return item;
+    }
+
+    public void setItem(String item) {
+        this.item = item;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
     }
 
     public void add_expense(int amount, String category, String item, String note) {
